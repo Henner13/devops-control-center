@@ -47,8 +47,6 @@ def create_user(
         )
 
     # Crear hash
-    print(f"PASSWORD: {user_data.password}")
-    print(f"LEN: {len(user_data.password)}")
     
     password_hash = hash_password(
         user_data.password

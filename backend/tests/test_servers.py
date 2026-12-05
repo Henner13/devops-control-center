@@ -1,0 +1,59 @@
+import pytest
+
+SERVER = {
+    "name": "web-01",
+    "hostname": "web-01",
+    "ip_address": "10.0.0.1",
+    "os_name": "ubuntu",
+    "os_version": "24.04",
+    "environment": "development",
+}
+
+
+@pytest.fixture
+def server_id(client, auth):
+    response = client.post("/servers", json=SERVER, headers=auth("operator"))
+    assert response.status_code == 201
+    return response.json()["id"]
+
+
+def test_viewer_no_puede_crear(client, auth):
+    response = client.post("/servers", json=SERVER, headers=auth("viewer"))
+    assert response.status_code == 403
+
+
+def test_no_se_repite_la_ip(client, auth, server_id):
+    otro = {**SERVER, "hostname": "web-02"}
+    response = client.post("/servers", json=otro, headers=auth("operator"))
+    assert response.status_code == 409
+
+
+@pytest.mark.parametrize("field", [
+    "name", "hostname", "ip_address", "os_name",
+    "os_version", "environment", "status",
+])
+def test_null_devuelve_422(client, auth, server_id, field):
+    response = client.put(
+        f"/servers/{server_id}",
+        json={field: None},
+        headers=auth("operator"),
+    )
+    assert response.status_code == 422
+
+
+def test_actualizacion_parcial(client, auth, server_id):
+    response = client.put(
+        f"/servers/{server_id}",
+        json={"status": "online", "description": None},
+        headers=auth("operator"),
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "online"
+    assert response.json()["name"] == "web-01"
+
+
+def test_solo_admin_borra(client, auth, server_id):
+    url = f"/servers/{server_id}"
+    assert client.delete(url, headers=auth("operator")).status_code == 403
+    assert client.delete(url, headers=auth("administrator")).status_code == 200
+    assert client.get(url, headers=auth("viewer")).status_code == 404

@@ -31,7 +31,8 @@ router = APIRouter(
 @router.post(
     "",
     response_model=UserResponse,
-    status_code=201
+    status_code=201,
+    dependencies=[Depends(require_admin)]
 )
 def create_new_user(
     user: UserCreate,
@@ -44,7 +45,8 @@ def create_new_user(
 
 @router.get(
     "",
-    response_model=list[UserResponse]
+    response_model=list[UserResponse],
+    dependencies=[Depends(require_admin)]
 )
 def list_users(
     db: Session = Depends(get_db)
@@ -80,7 +82,8 @@ def admin_test(
 
 @router.get(
     "/{user_id}",
-    response_model=UserResponse
+    response_model=UserResponse,
+    dependencies=[Depends(require_admin)]
 )
 def get_user(
     user_id: int,

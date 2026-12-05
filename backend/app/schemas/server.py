@@ -120,16 +120,30 @@ class ServerUpdate(BaseModel):
         max_length=255
     )
 
+    # Los campos se pueden omitir, pero no enviar como null
+    # (salvo description, que es opcional en la base de datos)
+    @field_validator(
+        "name",
+        "hostname",
+        "ip_address",
+        "os_name",
+        "os_version",
+        "environment",
+        "status",
+        mode="before"
+    )
+    @classmethod
+    def reject_null(cls, value):
+        if value is None:
+            raise ValueError("Field cannot be null")
+        return value
+
     @field_validator("hostname")
     @classmethod
     def validate_hostname(
         cls,
-        hostname: str | None
-    ) -> str | None:
-
-        if hostname is None:
-            return None
-
+        hostname: str
+    ) -> str:
         return validate_hostname_value(hostname)
 
 
