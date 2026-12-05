@@ -3,6 +3,7 @@ from fastapi import Depends
 from fastapi import HTTPException
 
 from sqlalchemy.orm import Session
+from app.core.roles import require_admin
 
 from app.db.dependencies import get_db
 
@@ -19,7 +20,8 @@ from app.services.role_service import(
 
 router = APIRouter(
     prefix="/roles",
-    tags=["Roles"]
+    tags=["Roles"],
+    dependencies=[Depends(require_admin)]
 )
 
 # Endpoitn POST
