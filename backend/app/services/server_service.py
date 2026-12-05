@@ -16,13 +16,14 @@ def create_server(
     user_id: int
 ):
     existing_ip = db.query(Server).filter(
-        Server.ip_address == str(server_data.ip_address)
+        Server.ip_address == str(server_data.ip_address),
+        Server.ssh_port == server_data.ssh_port
     ).first()
 
     if existing_ip:
         raise HTTPException(
             status_code=409,
-            detail="IP address already exists"
+            detail="IP address and port already in use"
         )
 
     existing_hostname = db.query(Server).filter(
@@ -39,6 +40,7 @@ def create_server(
         name=server_data.name,
         hostname=server_data.hostname,
         ip_address=str(server_data.ip_address),
+        ssh_port=server_data.ssh_port,
         os_name=server_data.os_name,
         os_version=server_data.os_version,
         environment=server_data.environment.value,

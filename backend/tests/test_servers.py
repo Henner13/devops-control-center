@@ -4,6 +4,7 @@ SERVER = {
     "name": "web-01",
     "hostname": "web-01",
     "ip_address": "10.0.0.1",
+    "ssh_port": 2201,
     "os_name": "ubuntu",
     "os_version": "24.04",
     "environment": "development",
@@ -27,10 +28,15 @@ def test_no_se_repite_la_ip(client, auth, server_id):
     response = client.post("/servers", json=otro, headers=auth("operator"))
     assert response.status_code == 409
 
+def test_no_se_repite_ip_y_puerto(client, auth, server_id):
+    otro = {**SERVER, "hostname": "web-02", "ssh_port": 2202}
+    response = client.post("/servers", json=otro, headers=auth("operator"))
+    assert response.status_code == 201
+    assert response.json()["ssh_port"] == 2202
 
 @pytest.mark.parametrize("field", [
     "name", "hostname", "ip_address", "os_name",
-    "os_version", "environment", "status",
+    "os_version", "environment", "status", "ssh_port",
 ])
 def test_null_devuelve_422(client, auth, server_id, field):
     response = client.put(

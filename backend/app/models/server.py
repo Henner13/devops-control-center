@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, String
+from sqlalchemy import ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -8,6 +8,14 @@ from app.db.base import Base
 
 class Server(Base):
     __tablename__ = "servers"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "ip_address",
+            "ssh_port",
+            name="uq_servers_ip_port"
+        ),
+    )
 
     id: Mapped[int] = mapped_column(
         primary_key=True,
@@ -26,8 +34,13 @@ class Server(Base):
 
     ip_address: Mapped[str] = mapped_column(
         String(50),
-        unique=True,
         nullable=False
+    )
+
+    ssh_port: Mapped[int] = mapped_column(
+        nullable=False,
+        default=22,
+        server_default="22"
     )
 
     os_name: Mapped[str] = mapped_column(

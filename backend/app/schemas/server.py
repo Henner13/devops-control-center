@@ -57,6 +57,12 @@ class ServerCreate(BaseModel):
 
     ip_address: IPvAnyAddress
 
+    ssh_port: int = Field(
+        default=22,
+        ge=1,
+        le=65535
+    )
+
     os_name: str = Field(
         min_length=2,
         max_length=50
@@ -99,6 +105,8 @@ class ServerUpdate(BaseModel):
 
     ip_address: IPvAnyAddress | None = None
 
+    ssh_port: int | None = None
+
     os_name: str | None = Field(
         default=None,
         min_length=2,
@@ -126,6 +134,7 @@ class ServerUpdate(BaseModel):
         "name",
         "hostname",
         "ip_address",
+        "ssh_port",
         "os_name",
         "os_version",
         "environment",
@@ -156,6 +165,8 @@ class ServerResponse(BaseModel):
     hostname: str
 
     ip_address: IPvAnyAddress
+
+    ssh_port: int
 
     os_name: str
 
