@@ -14,3 +14,4 @@ postgres_data/
 
 # Logs
 *.log
+lab/*.pub
