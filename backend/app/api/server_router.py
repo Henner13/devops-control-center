@@ -24,8 +24,9 @@ from app.services.server_service import (
     get_servers,
     get_server_by_id,
     update_server,
+    delete_server,
     refresh_server_status,
-    delete_server
+    refresh_all_servers_status
 )
 
 router = APIRouter(
@@ -127,3 +128,15 @@ def check_server_status(
         db,
         server_id
     )
+
+@router.post(
+    "/check-all",
+    response_model=list[ServerResponse]
+)
+def check_all_servers_status(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(
+        require_operator
+    )
+):
+    return refresh_all_servers_status(db)

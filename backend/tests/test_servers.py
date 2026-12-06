@@ -101,3 +101,20 @@ def test_viewer_no_puede_comprobar(client, auth, server_id):
         headers=auth("viewer"),
     )
     assert response.status_code == 403
+
+
+def test_check_all_actualiza_todos(client, auth, server_id, monkeypatch):
+    monkeypatch.setattr(
+        "app.services.server_service.check_server",
+        lambda server: "online"
+    )
+    otro = {**SERVER, "hostname": "web-02", "ssh_port": 2202}
+    client.post("/servers", json=otro, headers=auth("operator"))
+
+    response = client.post(
+        "/servers/check-all",
+        headers=auth("operator"),
+    )
+    assert response.status_code == 200
+    estados = [s["status"] for s in response.json()]
+    assert estados == ["online", "online"]

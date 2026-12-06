@@ -160,6 +160,18 @@ def refresh_server_status(db,server_id):
     db.refresh(server)
     return server
 
+
+def refresh_all_servers_status(db):
+    servers = get_servers(db)
+
+    for server in servers:
+        server.status = check_server(server)
+
+    db.commit()
+
+    return servers
+
+
 def delete_server(
     db: Session,
     server_id: int
