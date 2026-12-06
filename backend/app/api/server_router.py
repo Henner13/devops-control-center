@@ -24,6 +24,7 @@ from app.services.server_service import (
     get_servers,
     get_server_by_id,
     update_server,
+    refresh_server_status,
     delete_server
 )
 
@@ -107,6 +108,22 @@ def remove_server(
     )
 ):
     return delete_server(
+        db,
+        server_id
+    )
+
+@router.post(
+    "/{server_id}/check",
+    response_model=ServerResponse
+)
+def check_server_status(
+    server_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(
+        require_operator
+    )
+):
+    return refresh_server_status(
         db,
         server_id
     )

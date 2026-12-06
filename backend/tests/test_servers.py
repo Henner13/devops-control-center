@@ -74,3 +74,30 @@ def test_actualizar_a_un_puerto_ocupado(client, auth, server_id):
         headers=auth("operator"),
     )
     assert response.status_code == 409
+
+
+def test_check_actualiza_estado(client, auth, server_id, monkeypatch):
+    monkeypatch.setattr(
+        "app.services.server_service.check_server",
+        lambda server: "online"
+    )
+    response = client.post(
+        f"/servers/{server_id}/check",
+        headers=auth("operator"),
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "online"
+
+    response = client.get(
+        f"/servers/{server_id}",
+        headers=auth("viewer"),
+    )
+    assert response.json()["status"] == "online"
+
+
+def test_viewer_no_puede_comprobar(client, auth, server_id):
+    response = client.post(
+        f"/servers/{server_id}/check",
+        headers=auth("viewer"),
+    )
+    assert response.status_code == 403

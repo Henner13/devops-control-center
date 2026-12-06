@@ -8,7 +8,7 @@ from app.schemas.server import (
     ServerCreate,
     ServerUpdate
 )
-
+from app.services.monitor_service import check_server
 
 def create_server(
     db: Session,
@@ -149,6 +149,16 @@ def update_server(
 
     return server
 
+
+def refresh_server_status(db,server_id):
+    server = get_server_by_id(
+        db, 
+        server_id
+    )
+    server.status = check_server(server)
+    db.commit()
+    db.refresh(server)
+    return server
 
 def delete_server(
     db: Session,
