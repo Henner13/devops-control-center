@@ -63,3 +63,14 @@ def test_solo_admin_borra(client, auth, server_id):
     assert client.delete(url, headers=auth("operator")).status_code == 403
     assert client.delete(url, headers=auth("administrator")).status_code == 200
     assert client.get(url, headers=auth("viewer")).status_code == 404
+
+
+def test_actualizar_a_un_puerto_ocupado(client, auth, server_id):
+    otro = {**SERVER, "hostname": "web-02", "ssh_port": 2202}
+    segundo = client.post("/servers", json=otro, headers=auth("operator"))
+    response = client.put(
+        f"/servers/{segundo.json()['id']}",
+        json={"ssh_port": 2201},
+        headers=auth("operator"),
+    )
+    assert response.status_code == 409

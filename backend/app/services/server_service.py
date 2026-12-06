@@ -96,20 +96,21 @@ def update_server(
     )
 
     if "ip_address" in update_data:
+        update_data["ip_address"] = str(update_data["ip_address"])
 
-        existing_ip = db.query(Server).filter(
-            Server.ip_address == str(update_data["ip_address"]),
-            Server.id != server_id
-        ).first()
+    new_ip = update_data.get("ip_address", server.ip_address)
+    new_port = update_data.get("ssh_port", server.ssh_port)
 
-        if existing_ip:
-            raise HTTPException(
-                status_code=409,
-                detail="IP address already exists"
-            )
+    existing = db.query(Server).filter(
+        Server.ip_address == new_ip,
+        Server.ssh_port == new_port,
+        Server.id != server_id
+    ).first()
 
-        update_data["ip_address"] = str(
-            update_data["ip_address"]
+    if existing:
+        raise HTTPException(
+            status_code=409,
+            detail="IP address and port already in use"
         )
 
     if "hostname" in update_data:
