@@ -1,4 +1,5 @@
 import pytest
+import time
 
 SERVER = {
     "name": "web-01",
@@ -118,3 +119,23 @@ def test_check_all_actualiza_todos(client, auth, server_id, monkeypatch):
     assert response.status_code == 200
     estados = [s["status"] for s in response.json()]
     assert estados == ["online", "online"]
+
+
+def test_check_all_es_concurrente(client, auth, server_id, monkeypatch):
+    def lenta(server):
+        time.sleep(0.5)
+        return "online"
+
+    monkeypatch.setattr(
+        "app.services.server_service.check_server", lenta
+    )
+    for puerto in range(2202, 2208):
+        otro = {**SERVER, "hostname": f"web-{puerto}", "ssh_port": puerto}
+        client.post("/servers", json=otro, headers=auth("operator"))
+
+    inicio = time.monotonic()
+    response = client.post("/servers/check-all", headers=auth("operator"))
+    duracion = time.monotonic() - inicio
+
+    assert response.status_code == 200
+    assert duracion < 1.5

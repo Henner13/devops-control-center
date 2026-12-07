@@ -9,6 +9,7 @@ from app.schemas.server import (
     ServerUpdate
 )
 from app.services.monitor_service import check_server
+from concurrent.futures import ThreadPoolExecutor
 
 def create_server(
     db: Session,
@@ -160,12 +161,17 @@ def refresh_server_status(db,server_id):
     db.refresh(server)
     return server
 
+MAX_WORKERS = 10
+
 
 def refresh_all_servers_status(db):
     servers = get_servers(db)
 
-    for server in servers:
-        server.status = check_server(server)
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        estados = list(pool.map(check_server, servers))
+
+    for server, estado in zip(servers, estados):
+        server.status = estado
 
     db.commit()
 
