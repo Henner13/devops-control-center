@@ -11,6 +11,8 @@ os.environ.update(
     SECRET_KEY="solo-para-tests",
     ALGORITHM="HS256",
     ACCESS_TOKEN_EXPIRE_MINUTES="5",
+    SSH_KEY_PATH="/tmpo/no-existe",
+    SSH_USER="test",
 )
 
 import pytest
