@@ -16,6 +16,11 @@ class EnvironmentEnum(str, Enum):
     production = "production"
 
 
+class DeviceTypeEnum(str, Enum):
+    server = "server"
+    workstation = "workstation"
+
+
 class StatusEnum(str, Enum):
     online = "online"
     offline = "offline"
@@ -75,6 +80,10 @@ class ServerCreate(BaseModel):
 
     environment: EnvironmentEnum
 
+    device_type: DeviceTypeEnum = DeviceTypeEnum.server
+
+    group_id: int | None = None
+
     description: str | None = Field(
         default=None,
         max_length=255
@@ -121,6 +130,10 @@ class ServerUpdate(BaseModel):
 
     environment: EnvironmentEnum | None = None
 
+    device_type: DeviceTypeEnum | None = None
+
+    group_id: int | None = None
+
     status: StatusEnum | None = None
 
     description: str | None = Field(
@@ -138,6 +151,7 @@ class ServerUpdate(BaseModel):
         "os_name",
         "os_version",
         "environment",
+        "device_type",
         "status",
         mode="before"
     )
@@ -175,6 +189,10 @@ class ServerResponse(BaseModel):
     environment: EnvironmentEnum
 
     status: StatusEnum
+
+    device_type: DeviceTypeEnum
+
+    group_id: int | None
 
     description: str | None
 

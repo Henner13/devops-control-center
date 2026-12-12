@@ -9,6 +9,7 @@ from app.schemas.server import (
     ServerUpdate
 )
 from app.services.monitor_service import check_server
+from app.services.group_service import get_group_by_id
 from concurrent.futures import ThreadPoolExecutor
 
 def create_server(
@@ -37,6 +38,9 @@ def create_server(
             detail="Hostname already exists"
         )
 
+    if server_data.group_id is not None:
+        get_group_by_id(db, server_data.group_id)
+
     server = Server(
         name=server_data.name,
         hostname=server_data.hostname,
@@ -45,6 +49,8 @@ def create_server(
         os_name=server_data.os_name,
         os_version=server_data.os_version,
         environment=server_data.environment.value,
+        device_type=server_data.device_type.value,
+        group_id=server_data.group_id,
         status="unknown",
         description=server_data.description,
         created_by=user_id
@@ -60,9 +66,16 @@ def create_server(
 
 
 def get_servers(
-    db: Session
+    db: Session,
+    device_type: str | None = None,
+    group_id: int | None = None
 ):
-    return db.query(Server).all()
+    query = db.query(Server)
+    if device_type is not None:
+        query = query.filter(Server.device_type == device_type)
+    if group_id is not None:
+        query = query.filter(Server.group_id == group_id)
+    return query.order_by(Server.name).all()
 
 
 def get_server_by_id(
@@ -126,6 +139,14 @@ def update_server(
                 status_code=409,
                 detail="Hostname already exists"
             )
+
+    if update_data.get("group_id") is not None:
+        get_group_by_id(db, update_data["group_id"])
+
+    if "device_type" in update_data:
+        update_data["device_type"] = (
+            update_data["device_type"].value
+        )
 
     if "environment" in update_data:
         update_data["environment"] = (

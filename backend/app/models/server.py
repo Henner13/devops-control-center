@@ -58,6 +58,22 @@ class Server(Base):
         nullable=False
     )
 
+    device_type: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="server",
+        server_default="server"
+    )
+
+    group_id: Mapped[int | None] = mapped_column(
+        ForeignKey(
+            "groups.id",
+            name="fk_servers_group_id",
+            ondelete="SET NULL"
+        ),
+        nullable=True
+    )
+
     status: Mapped[str] = mapped_column(
         String(20),
         nullable=False,

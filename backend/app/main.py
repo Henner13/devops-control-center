@@ -13,6 +13,7 @@ from app.api.server_router import (
 )
 
 from app.api.action_router import router as action_router
+from app.api.group_router import router as group_router
 from app.db.database import SessionLocal
 from app.services.action_service import fail_interrupted_actions
 from app.services.scheduler import monitor_loop
@@ -44,6 +45,7 @@ app.include_router(user_router)
 app.include_router(auth_router)
 app.include_router(server_router)
 app.include_router(action_router)
+app.include_router(group_router)
 
 @app.get("/")
 def root():

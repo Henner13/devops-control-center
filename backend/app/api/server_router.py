@@ -16,7 +16,8 @@ from app.models.user import User
 from app.schemas.server import (
     ServerCreate,
     ServerUpdate,
-    ServerResponse
+    ServerResponse,
+    DeviceTypeEnum
 )
 
 from app.services.server_service import (
@@ -39,12 +40,18 @@ router = APIRouter(
     response_model=list[ServerResponse]
 )
 def list_servers(
+    device_type: DeviceTypeEnum | None = None,
+    group_id: int | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(
         get_current_user
     )
 ):
-    return get_servers(db)
+    return get_servers(
+        db,
+        device_type.value if device_type else None,
+        group_id
+    )
 
 @router.get(
     "/{server_id}",

@@ -20,6 +20,13 @@ if config.config_file_name is not None:
 # target_metadata = mymodel.Base.metadata
 from app.db.base import Base
 import app.models
+from app.core.config import settings
+
+# La conexion sale de .env, no de alembic.ini
+config.set_main_option(
+    "sqlalchemy.url",
+    settings.database_url.replace("%", "%%")
+)
 
 target_metadata = Base.metadata
 
