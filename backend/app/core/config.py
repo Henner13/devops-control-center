@@ -16,6 +16,7 @@ class Settings(BaseSettings):
 
     ssh_key_path: str
     ssh_user: str = "dcc"
+    ssh_host_key_check: str = "accept-new"
 
     access_token_expire_minutes: int
 

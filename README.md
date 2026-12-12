@@ -6,7 +6,9 @@ API para gestionar servidores Linux, hecha con FastAPI y PostgreSQL.
 
 - Autenticacion JWT y roles: `Administrator`, `Operator`, `Viewer`
 - Gestion de usuarios, roles y servidores
-- Pendiente: monitorizacion, acciones por SSH y panel web
+- Comprobacion periodica de que cada servidor responde
+- Instalar y actualizar paquetes en Ubuntu y Debian por SSH
+- Pendiente: RHEL, Windows, vulnerabilidades y panel web
 
 ## Requisitos
 
@@ -27,6 +29,18 @@ uvicorn app.main:app --reload
 ```
 
 Documentacion interactiva: http://localhost:8000/docs (en el login, `username` es el email).
+
+## Acciones remotas
+
+`POST /servers/{id}/actions` lanza la accion en segundo plano:
+
+```json
+{"action": "update_packages"}
+{"action": "install_package", "package": "htop"}
+```
+
+`GET /servers/{id}/actions` muestra el estado y la salida. En produccion solo puede ejecutarlas un `Administrator`. El usuario SSH necesita `sudo` sin contraseña. Ejecuta la API con un solo proceso.
+
 
 ## Tests
 

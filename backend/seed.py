@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 ROLES = {
     "Administrator": "Acceso total",
-    "Operador": "Gestiona servidores",
+    "Operator": "Gestiona servidores",
     "Viewer": "Solo lectura",
 }
 
